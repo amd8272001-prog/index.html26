@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BBA Study Tracker & Consistency Hub</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 50px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    /* Top Stats Bar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Two column layout for Timer/Alarm and Consistency */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    /* Timer */
+    .timer-display {
+      font-size: 3rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--primary-dark);
+      margin: 12px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger  { background: var(--danger); color: #fff; }
+    .btn-outline { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+
+    .inline-input {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    input[type="number"], input[type="time"], input[type="date"], input[type="text"], select {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .alarm-box {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .alarm-status {
+      font-size: 0.85rem;
+      color: #92400e;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Consistency Tracker */
+    .streak-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .streak-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #047857;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .day-box {
+      text-align: center;
+      padding: 10px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .day-box.done {
+      background: var(--accent);
+      color: #fff;
+      border-color: #059669;
+    }
+
+    /* Subjects Section */
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 18px;
+    }
+
+    .subject-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .subject-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .subject-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+
+    .subject-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #dbeafe;
+      color: var(--primary-dark);
+    }
+
+    .unit-list {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .unit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      transition: background 0.2s;
+    }
+
+    .unit-item.completed {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    .unit-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .unit-item.completed .unit-left span {
+      text-decoration: line-through;
+      color: #047857;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Timetable */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .alert-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+    }
+
+    .alert-content {
+      background: #fff;
+      padding: 28px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 360px;
+      width: 90%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .alert-content h3 {
+      font-size: 1.5rem;
+      color: var(--danger);
+      margin-bottom: 10px;
+    }
+
+    .reset-area {
+      text-align: right;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .unit-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .timer-display {
+        font-size: 2.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Study Tracker & Consistency Hub</h1>
+    <p>7 Subjects • 35 Units • Timetable • Timer • Warning Bell & Daily Streak</p>
+  </header>
+
+  <div class="container">
+    <!-- Top Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Overall Progress</div>
+        <div class="stat-value" id="overallPercent">0%</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="overallBar"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Units Completed</div>
+        <div class="stat-value"><span id="unitsDone">0</span> / 35</div>
+        <div style="font-size:0.85rem;color:var(--muted);margin-top:6px;">Sabhi 7 subjects me 5-5 units</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Current Streak</div>
+        <div class="stat-value"><span id="streakCountTop">0</span> Days</div>
+        <div style="font-size:0.85rem;color:var(--muted);margin-top:6px;">Roz check-in karke streak badhayein</div>
+      </div>
+    </div>
+
+    <!-- Timer & Consistency Row -->
+    <div class="tools-grid">
+      <!-- Timer & Alarm -->
+      <div class="card">
+        <h2>⏱️ Study Timer & Alarm Bell</h2>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="startTimer()">Start</button>
+          <button class="btn-warning" onclick="pauseTimer()">Pause</button>
+          <button class="btn-outline" onclick="resetTimer()">Reset</button>
+          <button class="btn-danger" onclick="testBell()">Test Bell 🔔</button>
+        </div>
+        <div class="inline-input">
+          <label for="customMinutes">Set Minutes:</label>
+          <input type="number" id="customMinutes" min="1" max="180" value="25" style="width:75px;" />
+          <button class="btn-outline" onclick="setCustomTimer()">Apply</button>
+        </div>
+
+        <div class="alarm-box">
+          <strong>Daily Study Alarm Warning</strong>
+          <div class="inline-input" style="margin-top:8px;">
+            <input type="time" id="alarmTimeInput" />
+            <button class="btn-primary" onclick="setDailyAlarm()">Set Alarm</button>
+            <button class="btn-outline" onclick="clearDailyAlarm()">Off</button>
+          </div>
+          <div class="alarm-status" id="alarmStatus">Alarm: Off</div>
+        </div>
+      </div>
+
+      <!-- Consistency Tracker -->
+      <div class="card">
+        <h2>🔥 Daily Consistency Tracker</h2>
+        <div class="streak-banner">
+          <div>
+            <div style="font-size:0.85rem;color:#065f46;font-weight:600;">Aapki Study Streak</div>
+            <div class="streak-num"><span id="streakCount">0</span> Days</div>
+          </div>
+          <button class="btn-success" id="checkinBtn" onclick="markTodayDone()">Aaj Done ✅</button>
+        </div>
+        <p style="font-size:0.9rem;color:var(--muted);">Pichhle 7 dinon ka consistency record:</p>
+        <div class="days-grid" id="daysGrid"></div>
+        <div style="margin-top:14px;font-size:0.85rem;color:var(--muted);">
+          Tip: Timer ke saath kam se kam 1 Pomodoro session complete karke daily tick lagayein.
+        </div>
+      </div>
+    </div>
+
+    <!-- Subjects & 5 Units Each -->
+    <div class="card">
+      <h2>📚 Subjects & Unit Tracker (Tick + Target Date)</h2>
+      <p style="font-size:0.9rem;color:var(--muted);margin-bottom:16px;">
+        Har subject me 5 units hain. Jo unit complete ho jaye uspe tick lagayein aur apni target date set karein.
+      </p>
+      <div class="subjects-grid" id="subjectsContainer"></div>
+      <div class="reset-area">
+        <button class="btn-outline" onclick="resetAllProgress()" style="color:var(--danger);border-color:#fca5a5;">Reset All Data</button>
+      </div>
+    </div>
+
+    <!-- Timetable -->
+    <div class="card">
+      <h2>📅 Daily Study Timetable</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time Slot</th>
+              <th>Day Focus / Subject</th>
+              <th>Goal</th>
+              <th>Done?</th>
+            </tr>
+          </thead>
+          <tbody id="timetableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alarm Modal -->
+  <div class="alert-modal" id="alarmModal">
+    <div class="alert-content">
+      <h3>🔔 Time Up / Alarm!</h3>
+      <p id="alarmModalMsg" style="margin-bottom:18px;color:var(--muted);">Aapka study session ya alarm time ho gaya hai.</p>
+      <button class="btn-danger" onclick="stopAlarmSound()">Stop Alarm</button>
+    </div>
+  </div>
+
+  <script>
+    const SUBJECTS = [
+      "Principle of Management",
+      "Environment Science",
+      "Business Mathematics",
+      "Business Communication",
+      "Business English",
+      "IT Application - I",
+      "Financial Accounting"
+    ];
+
+    const DEFAULT_TIMETABLE = [
+      { id: "t1", time: "06:30 AM - 07:30 AM", subject: "Principle of Management", goal: "1 Topic + Short Notes" },
+      { id: "t2", time: "07:45 AM - 08:45 AM", subject: "Business Mathematics", goal: "10 Practice Questions" },
+      { id: "t3", time: "04:00 PM - 05:00 PM", subject: "Financial Accounting", goal: "Journal / Ledger Practice" },
+      { id: "t4", time: "05:15 PM - 06:00 PM", subject: "IT Application - I", goal: "Theory + Practical" },
+      { id: "t5", time: "06:30 PM - 07:15 PM", subject: "Environment Science", goal: "1 Unit Reading" },
+      { id: "t6", time: "08:00 PM - 08:45 PM", subject: "Business Communication", goal: "Format & Case Study" },
+      { id: "t7", time: "08:45 PM - 09:30 PM", subject: "Business English", goal: "Grammar + Vocabulary" }
+    ];
+
+    // Load or initialize state
+    let state = JSON.parse(localStorage.getItem("studyTrackerState")) || {
+      units: {},
+      dates: {},
+      timetableDone: {},
+      consistencyDates: [],
+      alarmTime: ""
+    };
+
+    function saveState() {
+      localStorage.setItem("studyTrackerState", JSON.stringify(state));
+    }
+
+    // Default target date helper (spread across weeks from today)
+    function getDefaultDate(subIdx, unitIdx) {
+      const key = `${subIdx}-${unitIdx}`;
+      if (state.dates[key]) return state.dates[key];
+      const d = new Date();
+      d.setDate(d.getDate() + (unitIdx * 7) + (subIdx + 1));
+      return d.toISOString().split("T")[0];
+    }
+
+    function renderSubjects() {
+      const container = document.getElementById("subjectsContainer");
+      container.innerHTML = "";
+      let totalDone = 0;
+
+      SUBJECTS.forEach((subject, sIdx) => {
+        let subDone = 0;
+        let unitsHtml = "";
+
+        for (let u = 1; u <= 5; u++) {
+          const key = `${sIdx}-${u}`;
+          const checked = !!state.units[key];
+          if (checked) {
+            subDone++;
+            totalDone++;
+          }
+          const targetDate = getDefaultDate(sIdx, u);
+
+          unitsHtml += `
+            <li class="unit-item ${checked ? "completed" : ""}">
+              <label class="unit-left">
+                <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleUnit('${key}')" />
+                <span>Unit ${u}</span>
+              </label>
+              <input type="date" value="${targetDate}" onchange="updateDate('${key}', this.value)" title="Target Completion Date" />
+            </li>
+          `;
+        }
+
+        const pct = Math.round((subDone / 5) * 100);
+        container.innerHTML += `
+          <div class="subject-card">
+            <div class="subject-header">
+              <div class="subject-title">${subject}</div>
+              <div class="subject-badge">${subDone}/5 (${pct}%)</div>
+            </div>
+            <div class="progress-bar-bg" style="height:7px;">
+              <div class="progress-bar-fill" style="width:${pct}%"></div>
+            </div>
+            <ul class="unit-list">${unitsHtml}</ul>
+          </div>
+        `;
+      });
+
+      const overallPct = Math.round((totalDone / 35) * 100);
+      document.getElementById("unitsDone").textContent = totalDone;
+      document.getElementById("overallPercent").textContent = overallPct + "%";
+      document.getElementById("overallBar").style.width = overallPct + "%";
+    }
+
+    function toggleUnit(key) {
+      state.units[key] = !state.units[key];
+      saveState();
+      renderSubjects();
+    }
+
+    function updateDate(key, val) {
+      state.dates[key] = val;
+      saveState();
+    }
+
+    function renderTimetable() {
+      const tbody = document.getElementById("timetableBody");
+      tbody.innerHTML = "";
+      DEFAULT_TIMETABLE.forEach(row => {
+        const done = !!state.timetableDone[row.id];
+        tbody.innerHTML += `
+          <tr style="background:${done ? "#ecfdf5" : "#fff"}">
+            <td><strong>${row.time}</strong></td>
+            <td>${row.subject}</td>
+            <td>${row.goal}</td>
+            <td style="text-align:center;">
+              <input type="checkbox" ${done ? "checked" : ""} onchange="toggleTimetable('${row.id}')" />
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function toggleTimetable(id) {
+      state.timetableDone[id] = !state.timetableDone[id];
+      saveState();
+      renderTimetable();
+    }
+
+    // Consistency Streak
+    function getTodayISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function calculateStreak() {
+      const datesSet = new Set(state.consistencyDates);
+      let streak = 0;
+      const d = new Date();
+      // If today isn't checked yet, start checking from yesterday
+      if (!datesSet.has(d.toISOString().split("T")[0])) {
+        d.setDate(d.getDate() - 1);
+      }
+      while (datesSet.has(d.toISOString().split("T")[0])) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function renderConsistency() {
+      const today = getTodayISO();
+      const isTodayDone = state.consistencyDates.includes(today);
+      const streak = calculateStreak();
+
+      document.getElementById("streakCount").textContent = streak;
+      document.getElementById("streakCountTop").textContent = streak;
+
+      const btn = document.getElementById("checkinBtn");
+      if (isTodayDone) {
+        btn.textContent = "Completed ✅";
+        btn.disabled = true;
+        btn.style.opacity = "0.7";
+      } else {
+        btn.textContent = "Aaj Done ✅";
+        btn.disabled = false;
+        btn.style.opacity = "1";
+      }
+
+      const grid = document.getElementById("daysGrid");
+      grid.innerHTML = "";
+      const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = d.toISOString().split("T")[0];
+        const done = state.consistencyDates.includes(iso);
+        grid.innerHTML += `
+          <div class="day-box ${done ? "done" : ""}">
+            <div>${dayNames[d.getDay()]}</div>
+            <div style="margin-top:4px;">${d.getDate()}/${d.getMonth() + 1}</div>
+          </div>
+        `;
+      }
+    }
+
+    function markTodayDone() {
+      const today = getTodayISO();
+      if (!state.consistencyDates.includes(today)) {
+        state.consistencyDates.push(today);
+        saveState();
+        renderConsistency();
+      }
+    }
+
+    // Timer Logic
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      document.getElementById("timerDisplay").textContent =
+        `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          triggerAlarm("Aapka study timer complete ho gaya hai!");
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      const mins = parseInt(document.getElementById("customMinutes").value) || 25;
+      timerSeconds = mins * 60;
+      updateTimerDisplay();
+    }
+
+    function setCustomTimer() {
+      const mins = parseInt(document.getElementById("customMinutes").value);
+      if (mins && mins >= 1 && mins <= 180) {
+        pauseTimer();
+        timerSeconds = mins * 60;
+        updateTimerDisplay();
+      }
+    }
+
+    // Web Audio API Bell Sound
+    let audioCtx = null;
+    let bellInterval = null;
+
+    function playBeep() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.6);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.6);
+    }
+
+    function triggerAlarm(msg) {
+      document.getElementById("alarmModalMsg").textContent = msg;
+      document.getElementById("alarmModal").style.display = "flex";
+      playBeep();
+      if (bellInterval) clearInterval(bellInterval);
+      bellInterval = setInterval(playBeep, 900);
+    }
+
+    function stopAlarmSound() {
+      clearInterval(bellInterval);
+      bellInterval = null;
+      document.getElementById("alarmModal").style.display = "none";
+    }
+
+    function testBell() {
+      playBeep();
+    }
+
+    // Daily Alarm Clock
+    let lastTriggeredMinute = "";
+
+    function setDailyAlarm() {
+      const val = document.getElementById("alarmTimeInput").value;
+      if (!val) return;
+      state.alarmTime = val;
+      saveState();
+      updateAlarmStatus();
+    }
+
+    function clearDailyAlarm() {
+      state.alarmTime = "";
+      saveState();
+      updateAlarmStatus();
+    }
+
+    function updateAlarmStatus() {
+      const el = document.getElementById("alarmStatus");
+      if (state.alarmTime) {
+        el.textContent = `Alarm set for: ${state.alarmTime}`;
+        document.getElementById("alarmTimeInput").value = state.alarmTime;
+      } else {
+        el.textContent = "Alarm: Off";
+      }
+    }
+
+    setInterval(() => {
+      if (!state.alarmTime) return;
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      if (hhmm === state.alarmTime && lastTriggeredMinute !== hhmm) {
+        lastTriggeredMinute = hhmm;
+        triggerAlarm(`Study Time! Abhi ${hhmm} baj gaye hain.`);
+      }
+    }, 5000);
+
+    function resetAllProgress() {
+      if (confirm("Kya aap saara progress aur data reset karna chahte hain?")) {
+        localStorage.removeItem("studyTrackerState");
+        state = { units: {}, dates: {}, timetableDone: {}, consistencyDates: [], alarmTime: "" };
+        renderSubjects();
+        renderTimetable();
+        renderConsistency();
+        updateAlarmStatus();
+      }
+    }
+
+    // Init
+    renderSubjects();
+    renderTimetable();
+    renderConsistency();
+    updateAlarmStatus();
+    updateTimerDisplay();
+  </script>
+</body>
+</html>
